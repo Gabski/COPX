@@ -1,0 +1,3 @@
+TEST "night_mode":
+  GIVEN time="2025-10-14T02:30:00+02:00", ctx.system.network=online
+  EXPECT ui.set_theme("dark") == fired

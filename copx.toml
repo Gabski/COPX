@@ -1,0 +1,11 @@
+[project]
+name = "copx"
+version = "0.1.0"
+
+[ffi.python]
+actions = ["actions/ui.py"]
+runtime = "python3"
+
+[engine]
+resolve = "highest_priority_wins"
+compose = "commutative_safe_only"

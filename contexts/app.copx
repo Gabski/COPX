@@ -1,0 +1,9 @@
+context App {
+  user: { id:String, plan:Enum("free","pro")? }
+  system: { network:Enum("offline","unstable","online"), battery:Int in [0..100] }
+}
+
+source user from http:get_json(
+  url:"https://api.example.com/user/${env.USER_ID}",
+  poll:"60s"
+) map { id: $.id, plan: $.plan }

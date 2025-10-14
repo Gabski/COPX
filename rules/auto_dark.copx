@@ -1,0 +1,11 @@
+RULE AutoDark PRIORITY 50:
+  WHEN time.local.hour in [21..6] AND ctx.system.network != offline
+  DO ui.set_theme("dark")
+
+TRANSACTION EnergySaver:
+  TRY:        ops.set_mode("low_power"); ui.dim_display(0.3)
+  COMPENSATE: ops.restore_mode();        ui.restore_display()
+
+RULE LowBattery:
+  WHEN ctx.system.battery < 10
+  DO EnergySaver
