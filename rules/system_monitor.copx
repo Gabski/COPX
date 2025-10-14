@@ -1,11 +1,11 @@
 RULE HighMemoryAlert PRIORITY 80:
-  WHEN ctx.system.memory_percent > 75
-  DO ui.show_alert("High memory usage: ${ctx.system.memory_percent}% (${ctx.system.memory_used}/${ctx.system.memory_total})")
+  WHEN system.memory_percent > 75
+  DO ui.show_alert("High memory usage: ${system.memory_percent}% (${system.memory_used}/${system.memory_total})")
 
 RULE HighCPUAlert PRIORITY 70:
-  WHEN ctx.system.cpu_percent > 80
-  DO ui.show_alert("High CPU usage: ${ctx.system.cpu_percent}%")
+  WHEN system.cpu_percent > 80
+  DO ui.show_alert("High CPU usage: ${system.cpu_percent}%")
 
 RULE NetworkStatusChange PRIORITY 60:
-  WHEN ctx.system.network == "offline"
+  WHEN system.network != online
   DO ui.show_alert("Network connection lost!")

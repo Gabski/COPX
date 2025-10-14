@@ -10,4 +10,8 @@ context App {
     timestamp: String,
     last_update: String
   }
+  random: {
+    value: Int in [1..100],
+    range: String
+  }
 }

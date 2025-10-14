@@ -1,0 +1,7 @@
+RULE LowRandomNumber PRIORITY 40:
+  WHEN random.value < 50
+  DO ui.show_alert("Random number is low: ${random.value}")
+
+RULE HighRandomNumber PRIORITY 40:
+  WHEN random.value >= 50
+  DO ui.log_info("Random number is high: ${random.value}")

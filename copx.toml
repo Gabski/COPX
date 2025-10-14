@@ -20,6 +20,7 @@ paths = ["actions/*.py"]
 refresh_interval.system = "2s"
 refresh_interval.gold = "5m"
 refresh_interval.network = "10s"
+refresh_interval.random_number = "3s"
 
 [policies.retry]
 max_attempts = 3

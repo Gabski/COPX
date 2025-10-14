@@ -1,6 +1,5 @@
 """COPX Engine - Core runtime for context evaluation and rule execution."""
 
-import datetime
 import importlib.util
 import logging
 import signal
@@ -19,40 +18,58 @@ class Rule:
     def __init__(self, name: str, priority: int, condition: str, action: str):
         self.name = name
         self.priority = priority
-        self.condition = condition
-        self.action = action
+        self.condition = condition.strip()
+        self.action = action.strip()
         self._action_module = None
         self._action_func = None
 
     def evaluate(self, ctx: Dict[str, Any]) -> bool:
         """Evaluate rule condition against current context."""
         try:
-            now = datetime.datetime.now()
-            hour = now.hour
-            
-            # Parse condition for demo
-            condition = self.condition.strip()
-            
-            if "time.local.hour in" in condition:
-                range_str = condition.split("[")[1].split("]")[0]
-                start, end = map(int, range_str.split(".."))
-                if hour >= start or hour < end:  # Handle wrap-around at midnight
-                    return True
+            # Split condition into parts
+            parts = self.condition.split()
+            if len(parts) < 3:
                 return False
+
+            # Get context value
+            ctx_path = parts[0].split('.')
+            value = ctx
+            for part in ctx_path:
+                if isinstance(value, dict) and part in value:
+                    value = value[part]
+                elif hasattr(value, part):
+                    value = getattr(value, part)
+                else:
+                    return False
             
-            elif "ctx.system.memory_percent >" in condition:
-                threshold = float(condition.split(">")[1].strip())
-                return ctx.get("system", {}).get("memory_percent", 0) > threshold
+            # Get operator and threshold
+            operator = parts[1]
             
-            elif "ctx.system.cpu_percent >" in condition:
-                threshold = float(condition.split(">")[1].strip())
-                return ctx.get("system", {}).get("cpu_percent", 0) > threshold
+            # Handle string comparison
+            if operator == '!=':
+                threshold = ' '.join(parts[2:])
+                return str(value) != threshold
             
-            elif "ctx.gold.price !=" in condition:
-                return "gold" in ctx and ctx["gold"].get("price") is not None
+            # Handle numeric comparison
+            try:
+                value = float(value)
+                threshold = float(parts[2])
+            except (ValueError, TypeError):
+                return False
+
+            if operator == '>':
+                return value > threshold
+            elif operator == '<':
+                return value < threshold
+            elif operator == '>=':
+                return value >= threshold
+            elif operator == '<=':
+                return value <= threshold
+            elif operator == '==':
+                return value == threshold
             
-            return False  # Default to false for safety
-            
+            return False
+
         except Exception as e:
             logger.error(f"Error evaluating rule {self.name}: {e}")
             return False
@@ -66,7 +83,7 @@ class Rule:
             # Parse action module and function
             module_name, func_name = action_path.split(".")
             
-            # Load module
+            # Load module from actions directory
             spec = importlib.util.spec_from_file_location(
                 module_name,
                 str(Path("actions") / f"{module_name}.py")
@@ -88,37 +105,38 @@ class Rule:
     def execute(self, ctx: Dict[str, Any]) -> None:
         """Execute rule action."""
         try:
-            action = self.action.strip()
-            
             # Parse action call
-            if "(" in action and ")" in action:
-                action_path = action.split("(")[0]
-                args_str = action.split("(")[1].split(")")[0]
+            if "(" in self.action and ")" in self.action:
+                action_path = self.action.split("(")[0]
+                args_str = self.action.split("(")[1].split(")")[0]
                 
                 # Load action module and function
                 self._load_action(action_path)
                 
                 # Parse arguments
                 args = []
-                kwargs = {}
-                
                 if args_str:
                     # Replace context variables
-                    for key in ctx:
-                        if isinstance(ctx[key], dict):
-                            for subkey, value in ctx[key].items():
-                                placeholder = f"${{ctx.{key}.{subkey}}}"
-                                if placeholder in args_str:
-                                    args_str = args_str.replace(placeholder, str(value))
+                    message = args_str.strip('"').strip("'")
+                    while "${" in message and "}" in message:
+                        start = message.find("${")
+                        end = message.find("}", start)
+                        if start == -1 or end == -1:
+                            break
+                            
+                        var_path = message[start+2:end].split(".")
+                        var_value = ctx
+                        for part in var_path:
+                            var_value = var_value.get(part, {})
+                        
+                        message = message[:start] + str(var_value) + message[end+1:]
                     
-                    # Clean up string arguments
-                    args_str = args_str.replace('"', '').replace("'", "")
-                    args = [arg.strip() for arg in args_str.split(",")]
+                    args.append(message)
                 
                 # Execute action
                 if self._action_func:
-                    self._action_func(*args, **kwargs)
-                    logger.info(f"Rule {self.name} executed successfully")
+                    self._action_func(*args)
+                    logger.debug(f"Rule {self.name} executed with args: {args}")
             
         except Exception as e:
             logger.error(f"Error executing rule {self.name}: {e}")
@@ -157,8 +175,12 @@ class Engine:
         else:
             logger.debug("No active rules")
 
-    def run(self) -> None:
-        """Run the engine continuously."""
+    def run(self, runtime: Optional[int] = None) -> None:
+        """Run the engine continuously or for specified time.
+        
+        Args:
+            runtime: Optional number of seconds to run. If None, run indefinitely.
+        """
         def handle_exit(signum, frame):
             logger.info("Shutting down COPX engine...")
             sys.exit(0)
@@ -167,16 +189,30 @@ class Engine:
         signal.signal(signal.SIGINT, handle_exit)
         signal.signal(signal.SIGTERM, handle_exit)
 
-        logger.info("Starting COPX engine... (Press Ctrl+C to quit)")
+        logger.info("Starting COPX engine...")
+        start_time = time.time()
+        
         while True:
             try:
+                # Check runtime limit
+                if runtime is not None:
+                    elapsed = time.time() - start_time
+                    if elapsed >= runtime:
+                        logger.info(f"Runtime limit ({runtime}s) reached, shutting down...")
+                        break
+                    
                 # Update context
-                self.context_manager.update()
+                updates = self.context_manager.update()
+                if updates:
+                    logger.info("Context updates:")
+                    for source, data in updates.items():
+                        logger.info(f"  {source}: {data}")
                 
                 # Evaluate rules
                 self.evaluate_rules()
                 
                 # Simple fixed interval
                 time.sleep(1)
+                
             except KeyboardInterrupt:
                 handle_exit(None, None)

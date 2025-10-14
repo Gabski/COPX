@@ -1,3 +1,3 @@
 RULE GoldPriceUpdate PRIORITY 90:
-  WHEN ctx.gold.price != null
-  DO ui.log_info("Gold price: ${ctx.gold.price} PLN/g (updated: ${ctx.gold.last_update})")
+  WHEN gold.price != 0
+  DO ui.log_info("Gold price: ${gold.price} PLN/g (updated: ${gold.last_update})")

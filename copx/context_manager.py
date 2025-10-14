@@ -113,6 +113,12 @@ class ContextManager:
             if data is not None:
                 updates[source.name] = data
                 logger.debug(f"Context source {source.name} updated: {data}")
+                # Update state with source name as key
+                if source.name == "random_number":
+                    self.state["random"] = data
+                elif source.name == "nbp_gold":
+                    self.state["gold"] = data
+                else:
+                    self.state[source.name] = data
         
-        self.state.update(updates)
         return updates

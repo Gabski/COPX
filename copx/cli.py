@@ -4,6 +4,7 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import Optional
 
 import click
 
@@ -33,7 +34,8 @@ def cli():
 @cli.command()
 @click.argument('project_dir', type=click.Path(exists=True))
 @click.option('-v', '--verbose', is_flag=True, help='Enable verbose logging')
-def run(project_dir: str, verbose: bool) -> None:
+@click.option('-t', '--time', 'runtime', type=int, help='Run time in seconds (run indefinitely if not specified)')
+def run(project_dir: str, verbose: bool, runtime: Optional[int] = None) -> None:
     """Run a COPX program."""
     setup_logging(verbose)
     ensure_not_running(project_dir)
@@ -49,7 +51,12 @@ def run(project_dir: str, verbose: bool) -> None:
         write_pid(project_dir)
         
         try:
-            engine.run()
+            if runtime is not None:
+                click.echo(f"Running COPX program for {runtime} seconds...")
+                engine.run(runtime)
+            else:
+                click.echo("Running COPX program indefinitely (Ctrl+C to stop)...")
+                engine.run()
         except KeyboardInterrupt:
             click.echo("\nStopping COPX program...")
         finally:
