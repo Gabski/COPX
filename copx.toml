@@ -1,11 +1,27 @@
 [project]
-name = "copx"
+name = "system_monitor"
 version = "0.1.0"
-
-[ffi.python]
-actions = ["actions/ui.py"]
-runtime = "python3"
 
 [engine]
 resolve = "highest_priority_wins"
 compose = "commutative_safe_only"
+
+[contexts]
+paths = ["contexts/*.copx"]
+sources = ["sources/*.py"]
+
+[rules]
+paths = ["rules/*.copx"]
+
+[actions]
+paths = ["actions/*.py"]
+
+[policies]
+refresh_interval.system = "2s"
+refresh_interval.gold = "5m"
+refresh_interval.network = "10s"
+
+[policies.retry]
+max_attempts = 3
+backoff = "exponential"
+initial_delay = "1s"

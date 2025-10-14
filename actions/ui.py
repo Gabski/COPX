@@ -1,8 +1,17 @@
+"""UI actions for COPX."""
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 def set_theme(theme: str):
-    print(f"[UI] Theme set to {theme}")
+    """Set the UI theme."""
+    logger.info(f"[UI] Theme set to {theme}")
 
-def dim_display(level: float):
-    print(f"[UI] Dimming display to {level*100:.0f}%")
+def show_alert(message: str):
+    """Show an alert message."""
+    logger.warning(f"[ALERT] {message}")
 
-def restore_display():
-    print("[UI] Display restored")
+def log_info(message: str):
+    """Log an informational message."""
+    logger.info(f"[INFO] {message}")

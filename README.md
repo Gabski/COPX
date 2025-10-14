@@ -37,11 +37,96 @@ wiki/               # full documentation
   - [Conflict Resolution & Agents](wiki/06_Conflict_and_Agents.md) • [Runtime](wiki/07_Runtime_and_Architecture.md)
   - [Testing & Simulation](wiki/08_Testing_and_Simulation.md) • [Examples](wiki/09_Examples.md) • [Philosophy](wiki/10_Philosophy.md)
 
-## Usage (conceptual)
-1. Define contexts in `contexts/` and bind **sources** (URL/XML/JSON/DB/FS/Stream/gRPC/Webhook).
-2. Describe adaptive behavior in `rules/` using `RULE ... WHEN ... DO ...` and temporal logic.
-3. Implement **actions** in your host language under `actions/` (FFI).
-4. Validate with `tests/` via simulation/time-travel (CLI TBD).
+## Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/copx.git
+cd copx
+
+# Create and activate virtual environment (optional but recommended)
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install the package in development mode
+pip install -e .
+```
+
+## COPX Program Structure
+
+A COPX program consists of:
+
+1. `copx.toml` - Program configuration:
+   ```toml
+   [project]
+   name = "my_program"
+   version = "0.1.0"
+
+   [engine]
+   resolve = "highest_priority_wins"
+   compose = "commutative_safe_only"
+
+   [contexts]
+   paths = ["contexts/*.copx"]
+
+   [rules]
+   paths = ["rules/*.copx"]
+
+   [actions]
+   python = ["actions/*.py"]
+   ```
+
+2. `contexts/*.copx` - Context definitions:
+   ```copx
+   context App {
+     system: {
+       memory_percent: Float in [0..100],
+       cpu_percent: Float in [0..100]
+     }
+   }
+   ```
+
+3. `rules/*.copx` - Adaptive rules:
+   ```copx
+   RULE HighMemoryAlert PRIORITY 80:
+     WHEN ctx.system.memory_percent > 80
+     DO ui.show_alert("High memory usage!")
+   ```
+
+4. `actions/*.py` - Action implementations:
+   ```python
+   def show_alert(message: str):
+       print(f"[ALERT] {message}")
+   ```
+
+## Usage
+
+### Basic Commands
+```bash
+# Run a COPX program
+copx run .
+
+# Run with verbose logging
+copx run . -v
+
+# Check program status
+copx status .
+
+# Stop running program
+copx stop .
+
+# Validate program structure
+copx validate .
+```
+
+### Development Workflow
+1. Create a new directory for your COPX program
+2. Copy the example `copx.toml` and customize it
+3. Create your contexts in `contexts/*.copx`
+4. Define your rules in `rules/*.copx`
+5. Implement actions in `actions/*.py`
+6. Run `copx validate .` to check your program
+7. Run `copx run .` to start your program
 
 ## Applications & Use Cases
 
