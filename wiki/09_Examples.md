@@ -1,5 +1,10 @@
 # 💡 Examples
 
+## Laptop guard
+A working program in [`examples/laptop-guard`](../examples/laptop-guard): desktop notifications about battery, disk, memory and network, with a night-time policy and tests.
+
+> **Planned.** The interpreter does not run this yet. See [Language](02_Language.md) for what works.
+
 ## Screen-to-Code
 ```copx
 TRANSACTION ScreenToCode:

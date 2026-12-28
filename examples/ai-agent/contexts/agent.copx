@@ -1,0 +1,10 @@
+context Session {
+  agent: {
+    scene: String,
+    task: Enum("coding","review","research"),
+    context_percent: Int in [0..100],
+    budget_percent: Int in [0..100],
+    failed_tests: Int,
+    secrets_in_context: Bool
+  }
+}

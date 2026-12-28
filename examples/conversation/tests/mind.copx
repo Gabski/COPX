@@ -1,0 +1,22 @@
+TEST "the first mention goes to long-term memory":
+  GIVEN talk.message="My EXAM is on Friday"
+  EXPECT memory.exam_note == "My EXAM is on Friday"
+  EXPECT memory.exam_in_mind == true
+
+TEST "a forgotten topic is recalled":
+  GIVEN talk.message="about that exam", memory.exam_note="exam on Friday"
+  EXPECT reply.say("You told me: exam on Friday") == fired
+  EXPECT memory.exam_note == "exam on Friday"
+
+TEST "no recall while the topic is still in mind":
+  GIVEN talk.message="about that exam", memory.exam_note="exam on Friday", memory.exam_in_mind=true
+  EXPECT reply.say("You told me: exam on Friday") == not_fired
+
+TEST "worry changes the mood":
+  GIVEN talk.message="I will fail"
+  EXPECT memory.mood == stressed
+
+TEST "a stressed mind answers gently":
+  GIVEN memory.mood=stressed, talk.message="whatever"
+  EXPECT reply.tone("gently and briefly") == fired
+  EXPECT reply.tone("in a relaxed way") == not_fired

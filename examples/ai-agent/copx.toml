@@ -1,0 +1,59 @@
+[project]
+name = "ai_agent_demo"
+version = "0.1.0"
+
+[rules]
+paths = ["rules/*.copx"]
+
+[contexts]
+paths = ["contexts/*.copx"]
+
+[tests]
+paths = ["tests/*.copx"]
+
+# Simulated agent session: every reading is the next line of scenario.jsonl.
+[sources.agent]
+command = ["sh", "agent.sh"]
+interval = "2s"
+
+# Simulated effects: each action only prints a line. Replace a command with your
+# own program to drive a real agent.
+
+[actions."scene.show"]
+command = ["echo", "\n---"]
+
+[actions."notes.save"]
+command = ["echo", "  notes: saved"]
+
+[actions."notes.discard"]
+command = ["echo", "  notes: discarded"]
+
+[actions."context.clear"]
+command = ["echo", "  context: cleared"]
+
+[actions."context.restore"]
+command = ["echo", "  context: restored"]
+
+[actions."context.load"]
+command = ["echo", "  context: loaded"]
+
+[actions."context.compact"]
+command = ["echo", "  context: compacted"]
+
+[actions."model.use"]
+command = ["echo", "  model:"]
+resource = "model"
+
+[actions."tools.web_on"]
+command = ["echo", "  tools: web search on"]
+resource = "web"
+
+[actions."tools.web_off"]
+command = ["echo", "  tools: web search off"]
+resource = "web"
+
+[actions."subagent.spawn"]
+command = ["echo", "  subagent: started to"]
+
+[actions."user.notify"]
+command = ["echo", "  to the user:"]

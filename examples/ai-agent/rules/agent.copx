@@ -1,0 +1,66 @@
+RULE Scene PRIORITY 100:
+  WHEN agent.scene != ""
+  DO scene.show("${agent.scene}")
+
+TRANSACTION SwitchTask:
+  TRY:        notes.save("before ${agent.task}"); context.clear()
+  COMPENSATE: notes.discard();                          context.restore()
+
+RULE TaskChanged PRIORITY 80:
+  WHEN CHANGES agent.task
+  DO SwitchTask
+
+# Each task gets its own context. Priority below TaskChanged: clear first.
+RULE CodingContext PRIORITY 50:
+  WHEN agent.task == coding
+  DO context.load("source files and tests")
+
+RULE ReviewContext PRIORITY 50:
+  WHEN agent.task == review
+  DO context.load("the diff and the review checklist")
+
+RULE ResearchContext PRIORITY 50:
+  WHEN agent.task == research
+  DO context.load("the question and the documentation index")
+
+RULE ContextAlmostFull PRIORITY 40:
+  WHEN agent.context_percent > 80
+  DO context.compact()
+
+# The model: every rule below competes for one resource, the highest wins.
+RULE SaveMoney PRIORITY 90:
+  WHEN agent.budget_percent < 20
+  DO model.use("small")
+
+RULE Stuck PRIORITY 30:
+  WHEN agent.failed_tests >= 3
+  DO model.use("large")
+
+RULE ReviewModel PRIORITY 20:
+  WHEN agent.task == review
+  DO model.use("large")
+
+RULE DefaultModel:
+  WHEN agent.task != review
+  DO model.use("medium")
+
+RULE WarnBudget:
+  WHEN agent.budget_percent < 20
+  DO user.notify("Less than 20% of the budget is left")
+
+# Secrets must not leave: switching the web off beats switching it on.
+RULE NoWebWithSecrets PRIORITY 90:
+  WHEN agent.secrets_in_context == true
+  DO tools.web_off()
+
+RULE WebForResearch PRIORITY 10:
+  WHEN agent.task == research
+  DO tools.web_on()
+
+POLICY Frugal {
+  FORBID subagent.spawn IF agent.budget_percent < 30
+}
+
+RULE Delegate:
+  WHEN agent.task == research
+  DO subagent.spawn("search the documentation") ENFORCING Frugal

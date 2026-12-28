@@ -2,27 +2,17 @@
 name = "system_monitor"
 version = "0.1.0"
 
-[engine]
-resolve = "highest_priority_wins"
-compose = "commutative_safe_only"
-
-[contexts]
-paths = ["contexts/*.copx"]
-sources = ["sources/*.py"]
-
 [rules]
 paths = ["rules/*.copx"]
 
-[actions]
-paths = ["actions/*.py"]
+[contexts]
+paths = ["contexts/*.copx"]
 
+[tests]
+paths = ["tests/*.copx"]
+
+# How often the built-in sources are read (default 60s).
 [policies]
 refresh_interval.system = "2s"
 refresh_interval.gold = "5m"
-refresh_interval.network = "10s"
-refresh_interval.random_number = "3s"
-
-[policies.retry]
-max_attempts = 3
-backoff = "exponential"
-initial_delay = "1s"
+refresh_interval.random = "3s"

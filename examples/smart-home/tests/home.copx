@@ -1,0 +1,18 @@
+TEST "cold room with people in it":
+  GIVEN sensor.occupied=true, sensor.temperature=19, sensor.window_open=false
+  EXPECT heating.on() == fired
+
+TEST "open window beats comfort":
+  GIVEN sensor.occupied=true, sensor.temperature=19, sensor.window_open=true
+  EXPECT heating.off() == fired
+  EXPECT heating.on() == not_fired
+
+TEST "doorbell stays silent while the baby sleeps":
+  GIVEN sensor.doorbell=true, sensor.baby_asleep=true
+  EXPECT speaker.say("Someone is at the door") == not_fired
+  EXPECT phone.notify("Someone is at the door") == fired
+
+TEST "leaving locks up":
+  GIVEN sensor.occupied=false
+  EXPECT door.lock() == fired
+  EXPECT alarm.arm() == fired

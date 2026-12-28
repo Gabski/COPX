@@ -1,0 +1,54 @@
+[project]
+name = "smart_home_demo"
+version = "0.1.0"
+
+[rules]
+paths = ["rules/*.copx"]
+
+[contexts]
+paths = ["contexts/*.copx"]
+
+[tests]
+paths = ["tests/*.copx"]
+
+# Simulated sensors: every reading is the next line of scenario.jsonl.
+[sources.sensor]
+command = ["sh", "sensor.sh"]
+interval = "2s"
+
+# The devices are simulated too: each action only prints a line.
+[actions."scene.show"]
+command = ["echo", "\n---"]
+
+[actions."heating.on"]
+command = ["echo", "  heating: on"]
+resource = "heating"
+
+[actions."heating.off"]
+command = ["echo", "  heating: off"]
+resource = "heating"
+
+[actions."speaker.say"]
+command = ["echo", "  speaker:"]
+
+[actions."phone.notify"]
+command = ["echo", "  phone:"]
+
+[actions."blinds.close"]
+command = ["echo", "  blinds: closed"]
+
+[actions."blinds.open"]
+command = ["echo", "  blinds: open"]
+
+[actions."door.lock"]
+command = ["echo", "  door: locked"]
+
+[actions."door.unlock"]
+command = ["echo", "  door: unlocked"]
+
+# The alarm always refuses, to show how a transaction is undone.
+[actions."alarm.arm"]
+command = ["sh", "-c", "echo '  alarm: cannot arm, a sensor is faulty'; exit 1"]
+
+[actions."alarm.disarm"]
+command = ["echo", "  alarm: disarmed"]

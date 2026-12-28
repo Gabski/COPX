@@ -1,17 +1,17 @@
 # 🛡️ Policies & Safety
 
-Policies embed compliance and safety into execution.
+A policy forbids actions while a condition holds. It applies to the rules that name it with `ENFORCING`.
 
 ```copx
-POLICY PRIVACY {
-  FORBID send_personal_data IF ctx.user.id == ""
-  FORBID send_image IF ctx.system.network == offline
+POLICY Quiet {
+  FORBID ui.show_alert IF time.local.hour in [22..6]
 }
 
-RULE UploadScreen:
-  WHEN ctx.system.network == online
-  DO ai.upload_image("screen.png") ENFORCING PRIVACY
+RULE HighCPU:
+  WHEN system.cpu_percent > 80
+  DO ui.show_alert("High CPU usage") ENFORCING Quiet
 ```
 
-- Effect annotations: `idempotent`, `transactional`, `external_side_effect`
-- Masking in `map` transforms: `hash(...)`, `redact(...)`
+If the policy condition cannot be evaluated, for example because a value is missing, the action is forbidden. For a transaction, a forbidden `TRY` step blocks the whole transaction.
+
+**Planned:** effect annotations (`idempotent`, `transactional`, `external_side_effect`) and masking in source transforms.

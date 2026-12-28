@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COPX live</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1b1f24; --dim:#667080; --line:#dde1e7;
+          --on:#137a3f; --wait:#8a5b00; --over:#5b45b0; --block:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171b; --card:#1d2127; --text:#e8eaed; --dim:#9aa3b0; --line:#30363f;
+            --on:#4cc47f; --wait:#e0ab4a; --over:#ab97f5; --block:#ff7b72; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  header { display:flex; gap:12px; align-items:baseline; padding:14px 20px; border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; }
+  #live { margin-left:auto; font-weight:600; color:var(--on); }
+  #live.stopped { color:var(--block); }
+  main { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px; padding:20px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+  .card b { margin-right:8px; }
+  .state { float:right; font-weight:600; color:var(--dim); }
+  pre { margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.5 ui-monospace, monospace; color:var(--dim); }
+  .on { border-left-color:var(--on); } .on .state { color:var(--on); }
+  .waiting { border-left-color:var(--wait); } .waiting .state { color:var(--wait); }
+  .overridden { border-left-color:var(--over); } .overridden .state { color:var(--over); }
+  .blocked { border-left-color:var(--block); } .blocked .state { color:var(--block); }
+  .off { opacity:.7; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); margin-bottom:20px; }
+  td { padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  td:first-child { color:var(--dim); width:40%; }
+  small { color:var(--dim); margin-left:6px; }
+  ol { list-style:none; margin:0; padding:0; }
+  li { background:var(--card); border-bottom:1px solid var(--line); padding:7px 10px; overflow-wrap:anywhere; }
+  time { color:var(--dim); margin-right:8px; font-variant-numeric:tabular-nums; }
+  .empty { color:var(--dim); }
+</style>
+<header>
+  <h1>COPX <span id="project"></span></h1>
+  <span id="live" role="status">connecting…</span>
+</header>
+<main>
+  <section><h2>What happened</h2><ol id="events"></ol></section>
+  <section><h2>Rules, highest priority first</h2><div id="rules"></div></section>
+  <section>
+    <h2>Memory</h2><table><tbody id="memory"></tbody></table>
+    <h2>Context</h2><table><tbody id="context"></tbody></table>
+  </section>
+</main>
+<script>
+  // Values come from sources and messages, so they are only ever set as text.
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const fill = (id, nodes, empty) => {
+    if (!nodes.length) nodes = [el(id === 'events' ? 'li' : 'div', empty, 'empty')];
+    document.getElementById(id).replaceChildren(...nodes);
+  };
+  const rows = values => values.map(v => {
+    const row = el('tr'), value = el('td', v.value);
+    if (v.forgetIn > 0) value.append(el('small', 'forgotten in ' + Math.ceil(v.forgetIn) + ' s'));
+    row.append(el('td', v.name), value);
+    return row;
+  });
+  const emptyRow = text => { const row = el('tr'); row.append(el('td', text, 'empty')); return [row]; };
+
+  function show(s) {
+    document.getElementById('project').textContent = '· ' + s.project;
+    fill('events', s.events.map(e => {
+      const item = el('li');
+      item.append(el('time', e.at), el('span', e.text), el('small', e.rule));
+      return item;
+    }), 'Nothing yet');
+    fill('rules', s.rules.map(r => {
+      const card = el('div', undefined, 'card ' + r.state);
+      card.append(el('b', r.name), el('small', 'priority ' + r.priority),
+                  el('span', r.detail ? r.state + ' · ' + r.detail : r.state, 'state'),
+                  el('pre', r.source));
+      return card;
+    }), 'No rules');
+    document.getElementById('memory').replaceChildren(...(s.memory.length ? rows(s.memory) : emptyRow('Nothing remembered')));
+    document.getElementById('context').replaceChildren(...(s.context.length ? rows(s.context) : emptyRow('No values yet')));
+  }
+
+  async function poll() {
+    const live = document.getElementById('live');
+    try {
+      const snapshot = await (await fetch('/state')).json();
+      if (snapshot) show(snapshot);
+      live.textContent = '● live';
+      live.className = '';
+    } catch {
+      live.textContent = '■ program stopped, showing the last state';
+      live.className = 'stopped';
+    }
+    setTimeout(poll, 500);
+  }
+  poll();
+</script>

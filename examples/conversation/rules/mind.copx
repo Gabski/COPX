@@ -1,0 +1,39 @@
+RULE Hear PRIORITY 100:
+  WHEN CHANGES talk.message
+  DO scene.show("${talk.message}")
+
+# Long-term memory: the first thing said about the exam stays.
+RULE ExamFirstTime PRIORITY 60:
+  WHEN talk.message contains "exam" AND NOT KNOWN memory.exam_note
+  DO REMEMBER exam_note = talk.message
+
+# Recall: the exam comes up again after it has left working memory.
+RULE ExamRecall PRIORITY 50:
+  WHEN talk.message contains "exam" AND KNOWN memory.exam_note AND NOT KNOWN memory.exam_in_mind
+  DO reply.say("You told me: ${memory.exam_note}")
+
+# Working memory: a topic stays for 10 seconds after it was last mentioned.
+RULE ExamAttention PRIORITY 40:
+  WHEN talk.message contains "exam"
+  DO REMEMBER exam_in_mind = true FORGET AFTER 10s
+
+RULE ExamFades PRIORITY 30:
+  WHEN KNOWN memory.exam_note AND NOT KNOWN memory.exam_in_mind
+  DO thought.show("the exam has slipped out of mind")
+
+# Mood stays long after the words that caused it.
+RULE Worry PRIORITY 20:
+  WHEN talk.message contains "nervous" OR talk.message contains "fail"
+  DO REMEMBER mood = stressed FORGET AFTER 1m
+
+RULE Relief PRIORITY 20:
+  WHEN talk.message contains "haha" OR talk.message contains "passed"
+  DO REMEMBER mood = calm
+
+RULE Gentle:
+  WHEN memory.mood == stressed
+  DO reply.tone("gently and briefly")
+
+RULE Relaxed:
+  WHEN NOT KNOWN memory.mood OR memory.mood == calm
+  DO reply.tone("in a relaxed way")

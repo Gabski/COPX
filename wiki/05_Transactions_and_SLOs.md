@@ -11,11 +11,15 @@ TRANSACTION EnergySaver:
     ui.restore_display()
 
 RULE LowBattery:
-  WHEN ctx.system.battery < 10
+  WHEN system.battery < 10
   DO EnergySaver
 ```
 
-## SLOs & Budgets
+`COMPENSATE` step *n* undoes `TRY` step *n*, so both lists have the same length. When a `TRY` step fails, the steps done before it are undone, newest first. Compensation runs only on failure, not when the condition stops being true.
+
+## SLOs & Budgets (planned)
+The interpreter does not run this yet.
+
 ```copx
 SLO api_latency_p95 < 250ms
 BUDGET openai_daily <= 20 EUR
@@ -23,8 +27,4 @@ BUDGET openai_daily <= 20 EUR
 RULE ProtectSLO:
   WHEN violates(SLO:api_latency_p95) FOR 3m
   DO ops.switch_read_replica()
-
-RULE StayInBudget:
-  WHEN predict(cost_end_of_day, vendor:"openai") > budget("openai_daily")
-  DO ai.downshift_model(to:"small")
 ```

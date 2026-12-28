@@ -1,0 +1,33 @@
+# Messages of the desktop rules hold no changing numbers, except where a new
+# notification per change is wanted: an action repeats when its text changes.
+
+# At night only the critical battery warning may interrupt.
+POLICY Night {
+  FORBID desktop.notify IF time.local.hour in [23..7]
+  FORBID battery.low    IF time.local.hour in [23..7]
+}
+
+RULE BatteryCritical PRIORITY 100:
+  WHEN power.on_battery == true AND system.battery < 8
+  DO battery.critical("Battery critical", "${system.battery}% left, plug in now")
+
+RULE BatteryLow PRIORITY 50:
+  WHEN power.on_battery == true AND system.battery < 20
+  DO battery.low("Battery low", "Plug in the charger") ENFORCING Night
+
+RULE DiskAlmostFull PRIORITY 40:
+  WHEN disk.used_percent > 90
+  DO desktop.notify("Disk almost full", "${disk.free_gb} GB free on /") ENFORCING Night
+
+# FOR keeps short spikes quiet.
+RULE MemoryPressure PRIORITY 30:
+  WHEN system.memory_percent > 90 FOR 1m
+  DO desktop.notify("Memory is running out", "Close something before the system starts swapping") ENFORCING Night
+
+RULE Offline PRIORITY 20:
+  WHEN system.network == offline FOR 30s
+  DO desktop.notify("No network", "Offline for 30 seconds") ENFORCING Night
+
+RULE Journal:
+  WHEN system.cpu_percent > 90 FOR 2m
+  DO journal.write("CPU above 90% for 2 minutes")

@@ -1,0 +1,7 @@
+{"scene": "Evening, someone is home, 19 degrees", "occupied": true, "temperature": 19, "window_open": false, "doorbell": false, "baby_asleep": false}
+{"scene": "The window is opened", "occupied": true, "temperature": 19, "window_open": true, "doorbell": false, "baby_asleep": false}
+{"scene": "The window stays open", "occupied": true, "temperature": 18, "window_open": true, "doorbell": false, "baby_asleep": false}
+{"scene": "The window is closed again", "occupied": true, "temperature": 19, "window_open": false, "doorbell": false, "baby_asleep": false}
+{"scene": "The room is warm, 23 degrees", "occupied": true, "temperature": 23, "window_open": false, "doorbell": false, "baby_asleep": false}
+{"scene": "The baby sleeps and the doorbell rings", "occupied": true, "temperature": 22, "window_open": false, "doorbell": true, "baby_asleep": true}
+{"scene": "Everyone leaves", "occupied": false, "temperature": 22, "window_open": false, "doorbell": false, "baby_asleep": false}

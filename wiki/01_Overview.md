@@ -12,6 +12,8 @@ This project serves as:
 - A **starting point** for community-driven development of next-generation programming paradigms
 - A **platform for experimentation** with new programming concepts
 
+The core principles and applications below describe the goal. What the interpreter runs today is listed in [Language](02_Language.md).
+
 ### Why
 - Context changes constantly (users, devices, networks, costs, regulations).
 - Scattered `if/else` and feature flags do not scale.

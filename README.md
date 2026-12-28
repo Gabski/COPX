@@ -10,123 +10,66 @@ COPX is being developed as a foundational concept that aspires to popularize a n
 
 ## Quick example
 ```copx
-context App {
-  user: { id:String, plan:Enum("free","pro")? }
-  system: { network:Enum("offline","unstable","online"), battery:Int in [0..100] }
-}
-
 RULE AutoDark PRIORITY 50:
-  WHEN time.local.hour in [21..6] AND ctx.system.network != offline
+  WHEN time.local.hour in [21..6] AND system.network != offline
   DO ui.set_theme("dark")
 ```
+
+## Status
+The interpreter is written in Go. It runs rules with `FOR`, memory (`REMEMBER`, `FORGET`, `CHANGES`), transactions, policies, typed contexts, priority-based conflict resolution and `TEST` blocks. SLOs, budgets, agents and simulation are **planned**; see [Language](wiki/02_Language.md) for the exact syntax that works.
+
+## Example: laptop guard
+[`examples/laptop-guard`](examples/laptop-guard) is a working COPX program that sends desktop notifications about the battery, disk, memory and network of your machine.
+
+To see the language react within seconds, run the [smart home demo](examples/smart-home) on simulated sensors, or the [AI agent demo](examples/ai-agent), where rules manage an agent's context, model and tools. The [conversation demo](examples/conversation) models the context of a mind that follows a chat.
+
+## Live view
+`copx run <project> -ui` serves a page on this computer that shows what happened, the state of every rule, the memory and the context. Try it with `go run ./cmd/copx run examples/conversation -ui`.
 
 ## Repository structure
 ```
 copx.toml           # project manifest
+rules/              # adaptive rules and transactions
 contexts/           # typed context schemas
-rules/              # adaptive rules & transactions
-actions/            # host-implemented FFI actions
-tests/              # test & simulation scenarios
-wiki/               # full documentation
+tests/              # test scenarios
+examples/           # working programs
+cmd/, internal/     # the interpreter
+wiki/               # documentation
 ```
 
 ## Docs
 - Start with **[Home](wiki/Home.md)** or jump to:
-  - [Overview](wiki/01_Overview.md) • [Language](wiki/02_Language.md) • [Context Sources](wiki/03_Context_Sources.md)
-  - [Policies & Safety](wiki/04_Policies_and_Safety.md) • [Transactions & SLOs](wiki/05_Transactions_and_SLOs.md)
-  - [Conflict Resolution & Agents](wiki/06_Conflict_and_Agents.md) • [Runtime](wiki/07_Runtime_and_Architecture.md)
-  - [Testing & Simulation](wiki/08_Testing_and_Simulation.md) • [Examples](wiki/09_Examples.md) • [Philosophy](wiki/10_Philosophy.md)
+  - [Overview](wiki/01_Overview.md) • [Language](wiki/02_Language.md) • [Policies & Safety](wiki/04_Policies_and_Safety.md) • [Transactions & SLOs](wiki/05_Transactions_and_SLOs.md)
+  - [Conflict Resolution & Agents](wiki/06_Conflict_and_Agents.md) • [Runtime](wiki/07_Runtime_and_Architecture.md) • [Testing & Simulation](wiki/08_Testing_and_Simulation.md) • [Philosophy](wiki/10_Philosophy.md)
+  - Planned features: [Context Sources](wiki/03_Context_Sources.md) • [Examples](wiki/09_Examples.md)
 
 ## Installation
 
+Needs Go 1.24 or newer. From the repository root:
+
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/copx.git
-cd copx
-
-# Create and activate virtual environment (optional but recommended)
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install the package in development mode
-pip install -e .
+go install ./cmd/copx
 ```
-
-## COPX Program Structure
-
-A COPX program consists of:
-
-1. `copx.toml` - Program configuration:
-   ```toml
-   [project]
-   name = "my_program"
-   version = "0.1.0"
-
-   [engine]
-   resolve = "highest_priority_wins"
-   compose = "commutative_safe_only"
-
-   [contexts]
-   paths = ["contexts/*.copx"]
-
-   [rules]
-   paths = ["rules/*.copx"]
-
-   [actions]
-   python = ["actions/*.py"]
-   ```
-
-2. `contexts/*.copx` - Context definitions:
-   ```copx
-   context App {
-     system: {
-       memory_percent: Float in [0..100],
-       cpu_percent: Float in [0..100]
-     }
-   }
-   ```
-
-3. `rules/*.copx` - Adaptive rules:
-   ```copx
-   RULE HighMemoryAlert PRIORITY 80:
-     WHEN ctx.system.memory_percent > 80
-     DO ui.show_alert("High memory usage!")
-   ```
-
-4. `actions/*.py` - Action implementations:
-   ```python
-   def show_alert(message: str):
-       print(f"[ALERT] {message}")
-   ```
 
 ## Usage
 
-### Basic Commands
 ```bash
-# Run a COPX program
-copx run .
-
-# Run with verbose logging
-copx run . -v
-
-# Check program status
+copx validate .     # check rules and configuration
+copx test .         # run the TEST blocks
+copx run .          # run until Ctrl+C
+copx run . -v -t 30 # verbose, stop after 30 seconds
+copx run . -ui      # live view at http://127.0.0.1:7777
 copx status .
-
-# Stop running program
 copx stop .
-
-# Validate program structure
-copx validate .
 ```
 
-### Development Workflow
-1. Create a new directory for your COPX program
-2. Copy the example `copx.toml` and customize it
-3. Create your contexts in `contexts/*.copx`
-4. Define your rules in `rules/*.copx`
-5. Implement actions in `actions/*.py`
-6. Run `copx validate .` to check your program
-7. Run `copx run .` to start your program
+`copx.toml` lists the rule, context and test files and how often sources are read. Your own sources and actions are programs in any language; see [Language](wiki/02_Language.md#your-own-sources-and-actions).
+
+## Development
+
+```bash
+go test ./...
+```
 
 ## Applications & Use Cases
 

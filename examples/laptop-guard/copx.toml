@@ -1,0 +1,41 @@
+[project]
+name = "laptop_guard"
+version = "0.1.0"
+
+[rules]
+paths = ["rules/*.copx"]
+
+[contexts]
+paths = ["contexts/*.copx"]
+
+[tests]
+paths = ["tests/*.copx"]
+
+[policies]
+refresh_interval.system = "10s"
+
+# Our own sources: shell scripts that print one JSON object.
+[sources.disk]
+command = ["sh", "disk.sh"]
+interval = "1m"
+
+[sources.power]
+command = ["sh", "power.sh"]
+interval = "10s"
+
+# Our own actions. The rule arguments are appended to the command.
+[actions."desktop.notify"]
+command = ["notify-send", "--app-name=COPX"]
+
+# The two battery actions share a resource, so only the more important one runs.
+[actions."battery.low"]
+command = ["notify-send", "--app-name=COPX"]
+resource = "battery"
+
+[actions."battery.critical"]
+command = ["notify-send", "--app-name=COPX", "--urgency=critical"]
+resource = "battery"
+
+# The first rule argument arrives as $0 of the shell script.
+[actions."journal.write"]
+command = ["sh", "-c", "echo \"$(date '+%F %T') $0\" >> events.log"]

@@ -1,0 +1,4 @@
+context Laptop {
+  disk:  { used_percent: Int in [0..100], free_gb: Float }
+  power: { on_battery: Bool }
+}

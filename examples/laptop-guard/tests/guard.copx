@@ -1,0 +1,21 @@
+TEST "low battery warns once, not as critical":
+  GIVEN time="2026-01-10T14:00:00+01:00", power.on_battery=true, system.battery=15
+  EXPECT battery.low("Battery low", "Plug in the charger") == fired
+  EXPECT battery.critical("Battery critical", "15% left, plug in now") == not_fired
+
+TEST "critical battery replaces the low warning":
+  GIVEN time="2026-01-10T14:00:00+01:00", power.on_battery=true, system.battery=5
+  EXPECT battery.critical("Battery critical", "5% left, plug in now") == fired
+  EXPECT battery.low("Battery low", "Plug in the charger") == not_fired
+
+TEST "charging is quiet":
+  GIVEN time="2026-01-10T14:00:00+01:00", power.on_battery=false, system.battery=5
+  EXPECT battery.critical("Battery critical", "5% left, plug in now") == not_fired
+
+TEST "night silences the disk warning":
+  GIVEN time="2026-01-10T02:00:00+01:00", disk.used_percent=95, disk.free_gb=4
+  EXPECT desktop.notify("Disk almost full", "4 GB free on /") == not_fired
+
+TEST "night keeps the critical battery warning":
+  GIVEN time="2026-01-10T02:00:00+01:00", power.on_battery=true, system.battery=5
+  EXPECT battery.critical("Battery critical", "5% left, plug in now") == fired

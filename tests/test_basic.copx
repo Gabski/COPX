@@ -1,3 +1,13 @@
 TEST "night_mode":
   GIVEN time="2025-10-14T02:30:00+02:00", ctx.system.network=online
   EXPECT ui.set_theme("dark") == fired
+
+TEST "day_keeps_theme":
+  GIVEN time="2025-10-14T12:00:00+02:00", ctx.system.network=online
+  EXPECT ui.set_theme("dark") == not_fired
+
+TEST "low_battery_saves_energy":
+  GIVEN system.battery=5
+  EXPECT ops.set_mode("low_power") == fired
+  EXPECT ui.dim_display(0.3) == fired
+  EXPECT ui.restore_display() == not_fired

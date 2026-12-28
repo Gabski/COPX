@@ -1,0 +1,10 @@
+context Home {
+  sensor: {
+    scene: String,
+    occupied: Bool,
+    temperature: Float in [-30..60],
+    window_open: Bool,
+    doorbell: Bool,
+    baby_asleep: Bool
+  }
+}

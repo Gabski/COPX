@@ -1,5 +1,7 @@
 # 📡 Context Sources
 
+> **Planned.** The interpreter does not run this yet. See [Language](02_Language.md) for what works.
+
 Context can come from **URL, XML, JSON, DB, files, streams, webhooks, gRPC, env/vault**.
 
 ## HTTP/JSON

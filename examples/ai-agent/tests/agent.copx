@@ -1,0 +1,23 @@
+TEST "review gets its context and the large model":
+  GIVEN agent.task=review, agent.budget_percent=80, agent.failed_tests=0
+  EXPECT context.load("the diff and the review checklist") == fired
+  EXPECT model.use("large") == fired
+  EXPECT model.use("medium") == not_fired
+
+TEST "a full context is compacted":
+  GIVEN agent.task=coding, agent.context_percent=81
+  EXPECT context.compact() == fired
+
+TEST "low budget beats being stuck":
+  GIVEN agent.task=coding, agent.failed_tests=5, agent.budget_percent=10
+  EXPECT model.use("small") == fired
+  EXPECT model.use("large") == not_fired
+
+TEST "secrets switch the web off during research":
+  GIVEN agent.task=research, agent.secrets_in_context=true, agent.budget_percent=80
+  EXPECT tools.web_off() == fired
+  EXPECT tools.web_on() == not_fired
+
+TEST "no subagent on a tight budget":
+  GIVEN agent.task=research, agent.budget_percent=25
+  EXPECT subagent.spawn("search the documentation") == not_fired

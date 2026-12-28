@@ -1,0 +1,38 @@
+# Narrates the demo: the text changes with every scene, so the action repeats.
+RULE Scene PRIORITY 100:
+  WHEN sensor.scene != ""
+  DO scene.show("${sensor.scene}")
+
+# Both heating rules can be true at once; the higher priority wins.
+RULE Comfort PRIORITY 10:
+  WHEN sensor.occupied == true AND sensor.temperature < 21
+  DO heating.on()
+
+RULE WindowOpen PRIORITY 90:
+  WHEN sensor.window_open == true FOR 2s
+  DO heating.off()
+
+RULE TooWarm PRIORITY 20:
+  WHEN sensor.temperature > 22
+  DO heating.off()
+
+POLICY BabySleeps {
+  FORBID speaker.say IF sensor.baby_asleep == true
+}
+
+RULE DoorbellAloud:
+  WHEN sensor.doorbell == true
+  DO speaker.say("Someone is at the door") ENFORCING BabySleeps
+
+RULE DoorbellSilent:
+  WHEN sensor.doorbell == true
+  DO phone.notify("Someone is at the door")
+
+# If arming the alarm fails, the door and the blinds are put back.
+TRANSACTION LeaveHome:
+  TRY:        blinds.close(); door.lock(); alarm.arm()
+  COMPENSATE: blinds.open();  door.unlock(); alarm.disarm()
+
+RULE Leaving:
+  WHEN sensor.occupied == false
+  DO LeaveHome

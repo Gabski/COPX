@@ -1,7 +1,8 @@
 context App {
   user: { id:String, plan:Enum("free","pro")? }
   system: {
-    network: Enum("offline","unstable","online"),
+    network: Enum("offline","online"),
+    battery: Int in [0..100]?,
     memory_percent: Float in [0..100],
     cpu_percent: Float in [0..100]
   }

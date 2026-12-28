@@ -1,0 +1,7 @@
+{"scene": "A coding task starts", "task": "coding", "context_percent": 20, "budget_percent": 90, "failed_tests": 0, "secrets_in_context": false}
+{"scene": "The context window fills up", "task": "coding", "context_percent": 85, "budget_percent": 80, "failed_tests": 0, "secrets_in_context": false}
+{"scene": "The task changes to code review", "task": "review", "context_percent": 15, "budget_percent": 70, "failed_tests": 0, "secrets_in_context": false}
+{"scene": "The task changes to research", "task": "research", "context_percent": 10, "budget_percent": 60, "failed_tests": 0, "secrets_in_context": false}
+{"scene": "A password shows up in the context", "task": "research", "context_percent": 30, "budget_percent": 55, "failed_tests": 0, "secrets_in_context": true}
+{"scene": "Back to coding, the tests keep failing", "task": "coding", "context_percent": 40, "budget_percent": 40, "failed_tests": 3, "secrets_in_context": false}
+{"scene": "The budget is almost used up", "task": "coding", "context_percent": 50, "budget_percent": 10, "failed_tests": 3, "secrets_in_context": false}
